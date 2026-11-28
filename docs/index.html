@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>M5StickC Plus2 Flasher - Flipper ESP32 port</title>
+<title>M5StickC Plus2 Flasher - Flipper or UniGeek</title>
 <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
 <style>
   :root { color-scheme: light dark; --accent: #ff8200; }
@@ -21,17 +21,33 @@
 </style>
 </head>
 <body>
-<h1>Flipper Zero ESP32 port for M5StickC Plus2</h1>
-<p class="sub">Web flasher - Chrome or Edge on desktop, USB cable.</p>
+<h1>M5StickC Plus2 Firmware Flasher</h1>
+<p class="sub">Choose Flipper or UniGeek, then flash with Chrome or Edge on desktop.</p>
 
 <div class="card">
+  <h2>Flipper firmware</h2>
+  <p>Our Flipper-style build with the full IR pack, universal remotes and custom games.</p>
   <esp-web-install-button manifest="firmware/manifest.json">
-    <button slot="activate">Connect &amp; Flash</button>
+    <button slot="activate">Flash Flipper</button>
     <span slot="unsupported">This browser can't flash. Use Chrome or Edge on a computer.</span>
     <span slot="not-allowed">Open this page over https (GitHub Pages) to flash.</span>
   </esp-web-install-button>
-  <p class="warn">Plug the stick in, press the button, pick the serial port. Only the firmware is
-    replaced - your apps, IR packs and saved files stay.</p>
+</div>
+
+<div class="card">
+  <h2>UniGeek firmware</h2>
+  <p>Custom UniGeek for M5StickC Plus2 with all 14 Flipper games added and a persistent <b>All Sound</b> setting in Settings.</p>
+  <esp-web-install-button manifest="firmware/unigeek-manifest.json">
+    <button slot="activate">Flash UniGeek</button>
+    <span slot="unsupported">This browser can't flash. Use Chrome or Edge on a computer.</span>
+    <span slot="not-allowed">Open this page over https (GitHub Pages) to flash.</span>
+  </esp-web-install-button>
+</div>
+
+<div class="card">
+  <p class="warn">Plug the stick in, choose the correct button, then pick its serial port. Switching
+    firmware also replaces the partition table. Back up files first because the two firmwares use
+    different storage layouts.</p>
   <details>
     <summary><b>"Failed to open serial port"?</b></summary>
     <p class="warn">Close Arduino IDE, PlatformIO and every serial monitor, then unplug and reconnect
@@ -40,7 +56,7 @@
   </details>
 </div>
 
-<h2>What's in this build</h2>
+<h2>What's in the Flipper build</h2>
 <ul>
   <li><b>WiFi &rarr; App Store</b> - install games from
     <code>v1nx0/m5stick-games</code> and <code>trollmaster419/m5resources</code></li>
