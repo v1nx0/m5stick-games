@@ -23,3 +23,5 @@ trollmaster419/Flipper-Zero-ESP32-Port; the built firmware lands in `docs/firmwa
 
 The UniGeek flasher image bundles the same 98-file IR pack in LittleFS and adds Find TV, Find AC,
 and Find Projector while preserving UniGeek's capture, replay, file browser, and TV-B-Gone tools.
+It also allocates BLE remote buffers on demand, keeps the display awake during active operations,
+and uses short light-sleep intervals after the display turns off.
