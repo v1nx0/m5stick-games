@@ -1,6 +1,6 @@
 {
   "name": "Flipper Zero ESP32 port - M5StickC Plus2 (App Store + games + AC On)",
-  "version": "33f5fa6",
+  "version": "cd152b0",
   "new_install_prompt_erase": false,
   "builds": [
     {
