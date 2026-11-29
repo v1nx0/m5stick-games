@@ -144,10 +144,10 @@ index caed2d6..7e62a88 100644
 +void infrared_scan_speed_cycle(void);
 diff --git a/applications/main/infrared/infrared_scan.c b/applications/main/infrared/infrared_scan.c
 new file mode 100644
-index 0000000..c51406e
+index 0000000..3ac2ee4
 --- /dev/null
 +++ b/applications/main/infrared/infrared_scan.c
-@@ -0,0 +1,47 @@
+@@ -0,0 +1,50 @@
 +// Shared speed for the "Find my AC / TV / Projector" searches: how long each brand
 +// is tried before the next one (time to see the device react and press OK).
 +#include "infrared_app_i.h"
@@ -155,7 +155,10 @@ index 0000000..c51406e
 +#define SCAN_SPEED_FILE EXT_PATH("infrared/.scan_speed")
 +
 +static const char* const SCAN_NAMES[] = {"Default", "Medium", "Fast"};
-+static const uint32_t SCAN_STEP_MS[] = {55, 35, 20};
++enum { ScanDefaultMs = 45, ScanMediumMs = 35, ScanFastMs = 30 };
++static const uint32_t SCAN_STEP_MS[] = {ScanDefaultMs, ScanMediumMs, ScanFastMs};
++_Static_assert(ScanDefaultMs == 45 && ScanMediumMs == 35 && ScanFastMs == 30, "scan timing");
++_Static_assert(COUNT_OF(SCAN_NAMES) == COUNT_OF(SCAN_STEP_MS), "scan speed table");
 +static uint8_t scan_speed = 0;
 +static bool scan_loaded = false;
 +
@@ -257,10 +260,10 @@ index 89c03b8..78ec7ed 100644
  ADD_SCENE(infrared, error_databases, ErrorDatabases)
 diff --git a/applications/main/infrared/scenes/infrared_scene_find_remote.c b/applications/main/infrared/scenes/infrared_scene_find_remote.c
 new file mode 100644
-index 0000000..d97ac06
+index 0000000..cccb537
 --- /dev/null
 +++ b/applications/main/infrared/scenes/infrared_scene_find_remote.c
-@@ -0,0 +1,195 @@
+@@ -0,0 +1,202 @@
 +#include "../infrared_app_i.h" // IWYU pragma: keep
 +#include <strings.h> // strcasecmp
 +
@@ -278,10 +281,11 @@ index 0000000..d97ac06
 +
 +static struct {
 +    FuriString* names[FIND_MAX_BRANDS];
-+    size_t count, idx;
++    size_t count, idx, found_idx;
 +    FuriTimer* timer;
 +    const char* folder;
 +    bool projectors;
++    bool found_pending;
 +} find;
 +
 +static void find_tick(void* context) {
@@ -291,8 +295,11 @@ index 0000000..d97ac06
 +
 +static void find_result(DialogExResult result, void* context) {
 +    InfraredApp* infrared = context;
-+    if(result == DialogExResultCenter)
++    if(result == DialogExResultCenter) {
++        find.found_idx = find.idx;
++        find.found_pending = true;
 +        view_dispatcher_send_custom_event(infrared->view_dispatcher, FIND_EVT_FOUND);
++    }
 +}
 +
 +static void find_start_result(DialogExResult result, void* context) {
@@ -322,6 +329,7 @@ index 0000000..d97ac06
 +    }
 +    for(size_t i = 0; i < find.count; i++) furi_string_free(find.names[i]);
 +    find.count = 0;
++    find.found_pending = false;
 +}
 +
 +static void find_path(FuriString* out, size_t i) {
@@ -367,6 +375,8 @@ index 0000000..d97ac06
 +    dialog_ex_set_context(d, infrared);
 +    view_dispatcher_switch_to_view(infrared->view_dispatcher, InfraredViewDialogEx);
 +    find_send_power(find.idx);
++    // One shot after TX: the configured value is the real quiet gap between commands.
++    furi_timer_start(find.timer, furi_ms_to_ticks(infrared_scan_step_ms()));
 +}
 +
 +static int find_cmp(const void* a, const void* b) {
@@ -418,12 +428,11 @@ index 0000000..d97ac06
 +    if(event.type != SceneManagerEventTypeCustom) return false; // Back: default = leave
 +    if(event.event == FIND_EVT_START && find.count && !find.timer) {
 +        find.idx = 0;
-+        find.timer = furi_timer_alloc(find_tick, FuriTimerTypePeriodic, infrared);
-+        furi_timer_start(find.timer, furi_ms_to_ticks(infrared_scan_step_ms()));
++        find.timer = furi_timer_alloc(find_tick, FuriTimerTypeOnce, infrared);
 +        find_step(infrared);
 +        return true;
 +    }
-+    if(event.event == FIND_EVT_NEXT && find.count) {
++    if(event.event == FIND_EVT_NEXT && find.count && !find.found_pending) {
 +        if(find.idx + 1 >= find.count) {
 +            scene_manager_previous_scene(infrared->scene_manager); // tried them all
 +        } else {
@@ -432,8 +441,9 @@ index 0000000..d97ac06
 +        }
 +        return true;
 +    }
-+    if(event.event == FIND_EVT_FOUND && find.count) {
-+        if(find.timer) furi_timer_stop(find.timer);
++    if(event.event == FIND_EVT_FOUND && find.count && find.found_idx < find.count) {
++        find.found_pending = false;
++        find.idx = find.found_idx;
 +        find_path(infrared->file_path, find.idx);
 +        if(!INFRARED_ERROR_PRESENT(
 +               infrared_remote_load(infrared->remote, furi_string_get_cstr(infrared->file_path)))) {
@@ -640,10 +650,10 @@ index 15c4b8d..b7f4075 100644
          button_panel,
 diff --git a/applications/main/infrared/scenes/infrared_scene_universal_ac_full.c b/applications/main/infrared/scenes/infrared_scene_universal_ac_full.c
 new file mode 100644
-index 0000000..3f695bd
+index 0000000..7847a72
 --- /dev/null
 +++ b/applications/main/infrared/scenes/infrared_scene_universal_ac_full.c
-@@ -0,0 +1,292 @@
+@@ -0,0 +1,308 @@
 +#include "../infrared_app_i.h" // IWYU pragma: keep
 +#include <irac.h>
 +
@@ -675,9 +685,16 @@ index 0000000..3f695bd
 +    bool loaded;
 +    bool picking; // brand list is showing
 +    bool scanning; // "Find my AC" is stepping through the brands
++    bool found_pending;
 +    uint16_t scan_idx;
-+} ac = {0, 0, 0, 24 - AC_TEMP_MIN, 0, false, false, false, 0};
++    uint16_t found_idx;
++} ac = {.temp_idx = 24 - AC_TEMP_MIN};
 +static FuriTimer* ac_scan_timer = NULL;
++
++static const char* ac_brand_name(uint16_t brand) {
++    const char* name = brand < irac_brand_count() ? irac_brand_name(brand) : NULL;
++    return name && name[0] ? name : "Unknown";
++}
 +
 +// Saved by NAME: the brand list is generated from the library, so an index could point
 +// at a different brand after an update that adds or reorders entries.
@@ -685,14 +702,14 @@ index 0000000..3f695bd
 +    Storage* storage = furi_record_open(RECORD_STORAGE);
 +    File* f = storage_file_alloc(storage);
 +    if(save) {
-+        const char* name = irac_brand_name(ac.brand);
++        const char* name = ac_brand_name(ac.brand);
 +        if(storage_file_open(f, AC_BRAND_FILE, FSAM_WRITE, FSOM_CREATE_ALWAYS))
 +            storage_file_write(f, name, strlen(name));
 +    } else if(storage_file_open(f, AC_BRAND_FILE, FSAM_READ, FSOM_OPEN_EXISTING)) {
 +        char name[48] = {0};
 +        storage_file_read(f, name, sizeof(name) - 1);
 +        for(size_t i = 0; i < irac_brand_count(); i++)
-+            if(!strcmp(irac_brand_name(i), name)) {
++            if(!strcmp(ac_brand_name(i), name)) {
 +                ac.brand = (uint16_t)i;
 +                break;
 +            }
@@ -737,7 +754,7 @@ index 0000000..3f695bd
 +    switch(which) {
 +    case AcBrandRow:
 +        variable_item_set_current_value_text(
-+            item, irac_brand_count() ? irac_brand_name(ac.brand) : "no AC library");
++            item, irac_brand_count() ? ac_brand_name(ac.brand) : "no AC library");
 +        break;
 +    case AcPower:
 +        variable_item_set_current_value_text(item, AC_POWER[ac.power]);
@@ -796,8 +813,11 @@ index 0000000..3f695bd
 +
 +static void ac_scan_result(DialogExResult result, void* context) {
 +    InfraredApp* infrared = context;
-+    if(result == DialogExResultCenter)
++    if(result == DialogExResultCenter) {
++        ac.found_idx = ac.scan_idx;
++        ac.found_pending = true;
 +        view_dispatcher_send_custom_event(infrared->view_dispatcher, AC_EVT_SCAN_FOUND);
++    }
 +}
 +
 +static void ac_scan_stop(void) {
@@ -807,6 +827,7 @@ index 0000000..3f695bd
 +        ac_scan_timer = NULL;
 +    }
 +    ac.scanning = false;
++    ac.found_pending = false;
 +}
 +
 +// Sends brand scan_idx and shows it; the dialog's OK means "this one worked".
@@ -816,12 +837,14 @@ index 0000000..3f695bd
 +    dialog_ex_reset(d);
 +    snprintf(head, sizeof(head), "Trying %u/%u", ac.scan_idx + 1, (unsigned)irac_brand_count());
 +    dialog_ex_set_header(d, head, 64, 2, AlignCenter, AlignTop);
-+    dialog_ex_set_text(d, irac_brand_name(ac.scan_idx), 64, 26, AlignCenter, AlignCenter);
++    dialog_ex_set_text(d, ac_brand_name(ac.scan_idx), 64, 26, AlignCenter, AlignCenter);
 +    dialog_ex_set_center_button_text(d, "Works!");
 +    dialog_ex_set_result_callback(d, ac_scan_result);
 +    dialog_ex_set_context(d, infrared);
 +    view_dispatcher_switch_to_view(infrared->view_dispatcher, InfraredViewDialogEx);
 +    ac_full_send_brand(infrared, ac.scan_idx, true);
++    // One shot after TX: the configured value is the real quiet gap between commands.
++    furi_timer_start(ac_scan_timer, furi_ms_to_ticks(infrared_scan_step_ms()));
 +}
 +
 +static void ac_scan_start(void* context, uint32_t index) {
@@ -863,7 +886,7 @@ index 0000000..3f695bd
 +    submenu_set_header(submenu, "AC brand");
 +    submenu_add_item(submenu, "Find my AC (try all)", 0xFFFF, ac_scan_start, infrared);
 +    for(size_t i = 0; i < irac_brand_count(); i++)
-+        submenu_add_item(submenu, irac_brand_name(i), i, ac_brand_picked, infrared);
++        submenu_add_item(submenu, ac_brand_name(i), i, ac_brand_picked, infrared);
 +    submenu_set_selected_item(submenu, ac.brand);
 +    ac.picking = true;
 +    view_dispatcher_switch_to_view(infrared->view_dispatcher, InfraredViewSubmenu);
@@ -896,13 +919,13 @@ index 0000000..3f695bd
 +        if(!irac_brand_count()) return true;
 +        ac.picking = false;
 +        ac.scanning = true;
++        ac.found_pending = false;
 +        ac.scan_idx = 0;
 +        ac.power = 0; // the search turns the AC on
-+        ac_scan_timer = furi_timer_alloc(ac_scan_tick, FuriTimerTypePeriodic, infrared);
-+        furi_timer_start(ac_scan_timer, furi_ms_to_ticks(infrared_scan_step_ms()));
++        ac_scan_timer = furi_timer_alloc(ac_scan_tick, FuriTimerTypeOnce, infrared);
 +        ac_scan_step(infrared);
 +    } else if(event.event == AC_EVT_SCAN_NEXT) {
-+        if(!ac.scanning) return true;
++        if(!ac.scanning || ac.found_pending) return true;
 +        if(ac.scan_idx + 1u >= irac_brand_count()) {
 +            ac_scan_stop();
 +            ac_full_show_brands(infrared); // tried them all: back to the list
@@ -912,13 +935,16 @@ index 0000000..3f695bd
 +        }
 +    } else if(event.event == AC_EVT_SCAN_FOUND) {
 +        if(!ac.scanning) return true;
-+        ac.brand = ac.scan_idx;
++        if(ac.found_idx >= irac_brand_count()) return true;
++        ac.brand = ac.found_idx;
 +        ac_scan_stop();
 +        ac_brand_io(true);
 +        ac_full_show_list(infrared);
 +    } else if(event.event == AC_EVT_OPEN_BRANDS) {
 +        if(irac_brand_count()) ac_full_show_brands(infrared);
-+    } else if(event.event >= AC_EVT_BRAND_BASE) {
++    } else if(
++        event.event >= AC_EVT_BRAND_BASE &&
++        event.event - AC_EVT_BRAND_BASE < irac_brand_count()) {
 +        ac.brand = (uint16_t)(event.event - AC_EVT_BRAND_BASE);
 +        ac_brand_io(true);
 +        ac_full_show_list(infrared);
@@ -4177,14 +4203,14 @@ index 0000000..3447ee8
 +#endif
 diff --git a/components/irac/irac_glue.cpp b/components/irac/irac_glue.cpp
 new file mode 100644
-index 0000000..7b82423
+index 0000000..2cceae4
 --- /dev/null
 +++ b/components/irac/irac_glue.cpp
 @@ -0,0 +1,83 @@
 +// C API over IRremoteESP8266's IRac: one common AC state (power/mode/temp/fan) mapped
 +// onto every AC protocol by the library itself, captured via shim/IRsend_test.h.
 +#include "irac.h"
-+#include "IRac.h"
++#include "lib/src/IRac.h"
 +#include "IRsend_test.h"
 +
 +uint32_t* irac_cap_buf = nullptr;
