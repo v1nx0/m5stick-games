@@ -144,7 +144,7 @@ index caed2d6..7e62a88 100644
 +void infrared_scan_speed_cycle(void);
 diff --git a/applications/main/infrared/infrared_scan.c b/applications/main/infrared/infrared_scan.c
 new file mode 100644
-index 0000000..3ac2ee4
+index 0000000..dcf04c1
 --- /dev/null
 +++ b/applications/main/infrared/infrared_scan.c
 @@ -0,0 +1,50 @@
@@ -155,9 +155,9 @@ index 0000000..3ac2ee4
 +#define SCAN_SPEED_FILE EXT_PATH("infrared/.scan_speed")
 +
 +static const char* const SCAN_NAMES[] = {"Default", "Medium", "Fast"};
-+enum { ScanDefaultMs = 45, ScanMediumMs = 35, ScanFastMs = 30 };
++enum { ScanDefaultMs = 60, ScanMediumMs = 50, ScanFastMs = 40 };
 +static const uint32_t SCAN_STEP_MS[] = {ScanDefaultMs, ScanMediumMs, ScanFastMs};
-+_Static_assert(ScanDefaultMs == 45 && ScanMediumMs == 35 && ScanFastMs == 30, "scan timing");
++_Static_assert(ScanDefaultMs == 60 && ScanMediumMs == 50 && ScanFastMs == 40, "scan timing");
 +_Static_assert(COUNT_OF(SCAN_NAMES) == COUNT_OF(SCAN_STEP_MS), "scan speed table");
 +static uint8_t scan_speed = 0;
 +static bool scan_loaded = false;
