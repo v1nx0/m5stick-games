@@ -478,7 +478,7 @@ index 07782c0..8727016 100644
 -    "2 (A7)",
 -    "Detect",
 +    "Internal",
-+    "G32 (Grove)",
++    "G26",
 +    "Auto",
  };
  
@@ -3779,7 +3779,7 @@ index 246f249..00a08d9 100644
  
  /* IR pins */
  #define BOARD_PIN_IR_TX         19
-+#define BOARD_PIN_IR_TX_EXT     32 /* Grove yellow wire */
++#define BOARD_PIN_IR_TX_EXT     26 /* external IR module (G26) */
  #define BOARD_PIN_IR_RX         -1
  
  #define BOARD_HAS_TOUCH         0
