@@ -2,7 +2,7 @@ Executing action: size
 Running ninja in directory /__w/m5stick-games/m5stick-games/fw/build_esp32
 Executing "ninja all"...
 [1/4] cd /__w/m5stick-games/m5stick-games/fw/build_esp32/esp-idf/esptool_py && /opt/esp/python_env/idf5.4_py3.12_env/bin/python /opt/esp/idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /__w/m5stick-games/m5stick-games/fw/build_esp32/partition_table/partition-table.bin /__w/m5stick-games/m5stick-games/fw/build_esp32/furi_esp32.bin
-furi_esp32.bin binary size 0x2e0e40 bytes. Smallest app partition is 0x300000 bytes. 0x1f1c0 bytes (4%) free.
+furi_esp32.bin binary size 0x2e0e50 bytes. Smallest app partition is 0x300000 bytes. 0x1f1b0 bytes (4%) free.
 Warning: The smallest app partition is nearly full (4% free space left)!
 [2/4] Performing build step for 'bootloader'
 [1/1] cd /__w/m5stick-games/m5stick-games/fw/build_esp32/bootloader/esp-idf/esptool_py && /opt/esp/python_env/idf5.4_py3.12_env/bin/python /opt/esp/idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x1000 /__w/m5stick-games/m5stick-games/fw/build_esp32/bootloader/bootloader.bin
@@ -16,8 +16,8 @@ Executing "ninja size"...
 ┏━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
 ┃ Memory Type/Section   ┃ Used [bytes] ┃ Used [%] ┃ Remain [bytes] ┃ Total [bytes] ┃
 ┡━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
-│ Flash Code            │      2363350 │    70.71 │         978954 │       3342304 │
-│    .text              │      2363350 │    70.71 │                │               │
+│ Flash Code            │      2363370 │    70.71 │         978934 │       3342304 │
+│    .text              │      2363370 │    70.71 │                │               │
 │ Flash Data            │       511540 │     12.2 │        3682732 │       4194272 │
 │    .rodata            │       511284 │    12.19 │                │               │
 │    .appdesc           │          256 │     0.01 │                │               │
@@ -35,12 +35,12 @@ Executing "ninja size"...
 │ RTC SLOW              │           24 │     0.29 │           8168 │          8192 │
 │    .rtc_slow_reserved │           24 │     0.29 │                │               │
 └───────────────────────┴──────────────┴──────────┴────────────────┴───────────────┘
-Total image size: 3018175 bytes (.bin may be padded larger)
+Total image size: 3018195 bytes (.bin may be padded larger)
 Executing action: size-components
 Running ninja in directory /__w/m5stick-games/m5stick-games/fw/build_esp32
 Executing "ninja all"...
 [1/4] cd /__w/m5stick-games/m5stick-games/fw/build_esp32/esp-idf/esptool_py && /opt/esp/python_env/idf5.4_py3.12_env/bin/python /opt/esp/idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /__w/m5stick-games/m5stick-games/fw/build_esp32/partition_table/partition-table.bin /__w/m5stick-games/m5stick-games/fw/build_esp32/furi_esp32.bin
-furi_esp32.bin binary size 0x2e0e40 bytes. Smallest app partition is 0x300000 bytes. 0x1f1c0 bytes (4%) free.
+furi_esp32.bin binary size 0x2e0e50 bytes. Smallest app partition is 0x300000 bytes. 0x1f1b0 bytes (4%) free.
 Warning: The smallest app partition is nearly full (4% free space left)!
 [2/4] Performing build step for 'bootloader'
 [1/1] cd /__w/m5stick-games/m5stick-games/fw/build_esp32/bootloader/esp-idf/esptool_py && /opt/esp/python_env/idf5.4_py3.12_env/bin/python /opt/esp/idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x1000 /__w/m5stick-games/m5stick-games/fw/build_esp32/bootloader/bootloader.bin
@@ -56,7 +56,7 @@ Executing "ninja size-components"...
 ┡━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━╇━━━━━━━╇━━━━━━━╇━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━┩
 │ libmain.a                │     608912 │ 49349 │ 47805 │  1544 │  1089 │  1089 │        0 │     491867 │ 491867 │      46383 │   46383 │        0 │    20224 │ 20224 │        0 │           0 │     0 │        0 │                  0 │
 │ libbt.a                  │     299799 │  4717 │     0 │  4717 │  1478 │  1478 │        0 │     263411 │ 263411 │      16822 │   16822 │        0 │    13371 │ 13371 │        0 │           0 │     0 │        0 │                  0 │
-│ libefuse.a               │     275577 │    64 │     4 │    60 │     0 │     0 │        0 │       1162 │   1162 │     274351 │  274351 │        0 │        0 │     0 │        0 │           0 │     0 │        0 │                  0 │
+│ libefuse.a               │     275581 │    64 │     4 │    60 │     0 │     0 │        0 │       1162 │   1162 │     274355 │  274355 │        0 │        0 │     0 │        0 │           0 │     0 │        0 │                  0 │
 │ libnet80211.a            │     150534 │  1075 │     0 │  1075 │     0 │     0 │        0 │     129952 │ 129952 │      11017 │   11017 │        0 │     8490 │  8490 │        0 │           0 │     0 │        0 │                  0 │
 │ libsubghz.a              │     147784 │    53 │    53 │     0 │     0 │     0 │        0 │     139526 │ 139526 │       8205 │    8205 │        0 │        0 │     0 │        0 │           0 │     0 │        0 │                  0 │
 │ liblwip.a                │     110566 │    16 │     0 │    16 │     0 │     0 │        0 │     102739 │ 102739 │       4037 │    4037 │        0 │     3774 │  3774 │        0 │           0 │     0 │        0 │                  0 │
@@ -113,7 +113,7 @@ Executing "ninja size-components"...
 │ libble_serial.a          │       5195 │    95 │    62 │    33 │     0 │     0 │        0 │       4258 │   4258 │        842 │     842 │        0 │        0 │     0 │        0 │           0 │     0 │        0 │                  0 │
 │ libesp_mm.a              │       4989 │   200 │   124 │    76 │  1286 │  1286 │        0 │       3205 │   3205 │        298 │     298 │        0 │        0 │     0 │        0 │           0 │     0 │        0 │                  0 │
 │ libnotification.a        │       4970 │     6 │     6 │     0 │     0 │     0 │        0 │       3714 │   3714 │       1250 │    1250 │        0 │        0 │     0 │        0 │           0 │     0 │        0 │                  0 │
-│ libstorage.a             │       4911 │     0 │     0 │     0 │     0 │     0 │        0 │       4899 │   4899 │         12 │      12 │        0 │        0 │     0 │        0 │           0 │     0 │        0 │                  0 │
+│ libstorage.a             │       4935 │     0 │     0 │     0 │     0 │     0 │        0 │       4923 │   4923 │         12 │      12 │        0 │        0 │     0 │        0 │           0 │     0 │        0 │                  0 │
 │ libnewlib.a              │       4718 │   376 │   216 │   160 │  2482 │  2482 │        0 │       1749 │   1749 │        111 │     111 │        0 │        0 │     0 │        0 │           0 │     0 │        0 │                  0 │
 │ libbtshim.a              │       4646 │     0 │     0 │     0 │     0 │     0 │        0 │       4638 │   4638 │          8 │       8 │        0 │        0 │     0 │        0 │           0 │     0 │        0 │                  0 │
 │ libesp_wifi.a            │       4533 │   527 │    47 │   480 │   322 │   322 │        0 │       3609 │   3609 │         75 │      75 │        0 │        0 │     0 │        0 │           0 │     0 │        0 │                  0 │
