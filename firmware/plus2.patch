@@ -4554,3 +4554,17 @@ index 6bad9a4..a909b2a 100644
 +# for the AC library (components/irac).
 +CONFIG_LOG_DEFAULT_LEVEL_WARN=y
 +CONFIG_LOG_DEFAULT_LEVEL=2
+diff --git a/components/storage/storage.c b/components/storage/storage.c
+index 28521af..5a7b096 100644
+--- a/components/storage/storage.c
++++ b/components/storage/storage.c
+@@ -306,7 +306,8 @@ bool storage_file_open(
+         }
+         break;
+     case FSOM_OPEN_APPEND:
+-        mode = "ab";
++        /* flipper_format reads the last byte before appending, "ab" is write-only */
++        mode = (access_mode & FSAM_READ) ? "a+b" : "ab";
+         break;
+     case FSOM_CREATE_NEW:
+         /* Fail if exists */
